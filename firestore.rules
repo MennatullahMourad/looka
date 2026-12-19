@@ -1,0 +1,81 @@
+rules_version = '2';
+// LOOKA parent linking (app/src/services/linking.ts). Deploy: Firebase console -> Firestore -> Rules
+// (paste this file) or `npx firebase-tools deploy --only firestore:rules`.
+// Tests: app/src/services/firestoreRules.rules-test.ts (needs the Firestore emulator, see app/README.md).
+//   links/{code}                          child phone publishes a 6-digit code for <= 15 min
+//   children/{childUid}                   schedule + switches + CONTRACT §4 daily summary + last 7 days (week)
+//   children/{childUid}/parents/{uid}     a parent phone that entered a valid code
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function hhmm(v) {
+      return v is string && v.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+    function validSettings(d) {
+      return d.schedule is map && d.schedule.keys().hasOnly(['studyAt', 'sleepAt'])
+        && hhmm(d.schedule.studyAt) && hhmm(d.schedule.sleepAt)
+        && d.studyOn is bool && d.sleepOn is bool
+        && d.settingsBy in ['child', 'parent'] && d.settingsAt is int;
+    }
+    function validSummary(t) {
+      return t == null || (t is map
+        && t.keys().hasOnly(['date', 'screenMin', 'eyeBreaks', 'tooCloseAlerts', 'longestSessionMin', 'visualLoad', 'storiesFinished'])
+        && t.date is string && t.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && t.screenMin is number && t.tooCloseAlerts is number && t.longestSessionMin is number
+        && t.storiesFinished is number && t.visualLoad in ['low', 'medium', 'high']
+        && t.eyeBreaks is map && t.eyeBreaks.keys().hasOnly(['done', 'planned'])
+        && t.eyeBreaks.done is number && t.eyeBreaks.planned is number);
+    }
+    // week (2026-11-30): the last 7 daily summaries for the parent's weekly report. Rules cannot loop over a
+    // list, so the size and the first / last entries are checked; the app sanitises every entry when reading.
+    function validWeek(w) {
+      return w is list && w.size() <= 7
+        && (w.size() == 0 || (validSummary(w[0]) && validSummary(w[w.size() - 1])));
+    }
+    function validChildDoc(d) {
+      return d.keys().hasOnly(['schedule', 'studyOn', 'sleepOn', 'today', 'week', 'settingsBy', 'settingsAt', 'updatedAt'])
+        && validSettings(d) && validSummary(d.get('today', null)) && validWeek(d.get('week', [])) && d.updatedAt is int;
+    }
+
+    match /links/{code} {
+      // get by exact code only; nobody can list the codes
+      allow get: if signedIn();
+      allow create: if signedIn() && code.matches('^[0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['childUid', 'expiresAt'])
+        && request.resource.data.childUid == request.auth.uid
+        && request.resource.data.expiresAt is int
+        && request.resource.data.expiresAt > request.time.toMillis()
+        && request.resource.data.expiresAt <= request.time.toMillis() + 900000;
+      // no update: a code that exists cannot be taken over (the child phone picks another one)
+      allow delete: if signedIn() && resource.data.childUid == request.auth.uid;
+    }
+
+    match /children/{childUid} {
+      function isChild() {
+        return signedIn() && request.auth.uid == childUid;
+      }
+      function isParent() {
+        return signedIn() && exists(/databases/$(database)/documents/children/$(childUid)/parents/$(request.auth.uid));
+      }
+      allow read: if isChild() || isParent();
+      allow create: if isChild() && validChildDoc(request.resource.data);
+      allow update: if (isChild() && validChildDoc(request.resource.data))
+        || (isParent() && validChildDoc(request.resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['schedule', 'studyOn', 'sleepOn', 'settingsBy', 'settingsAt'])
+            && request.resource.data.settingsBy == 'parent');
+      allow delete: if isChild();
+
+      match /parents/{parentUid} {
+        allow list, delete: if isChild();
+        allow get: if isChild() || (signedIn() && request.auth.uid == parentUid);
+        allow create: if signedIn() && request.auth.uid == parentUid
+          && request.resource.data.keys().hasOnly(['code'])
+          && request.resource.data.code is string && request.resource.data.code.matches('^[0-9]{6}$')
+          && get(/databases/$(database)/documents/links/$(request.resource.data.code)).data.childUid == childUid
+          && get(/databases/$(database)/documents/links/$(request.resource.data.code)).data.expiresAt > request.time.toMillis();
+      }
+    }
+  }
+}

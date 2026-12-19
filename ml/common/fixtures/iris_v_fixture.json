@@ -1,0 +1,104 @@
+{
+ "what": "iris_v = dot(C - (A + B) / 2, n) / |B - A|, n = (B - A)/|B - A| turned +90 deg (image y down); see ml/common/blink_features.py iris_vertical",
+ "points": "image pixels (x right, y down). A, B = eye corners (right eye 33/133, left eye 362/263), C = iris centre (468 / 473)",
+ "convention": "left = the SUBJECT's left eye: corners 362/263, iris centre 473, blendshape eyeLookDownLeft; right = the subject's right eye: corners 33/133, iris centre 468, eyeLookDownRight. Each frame here is ONE eye (A, B, C). The reading filter uses the MEAN of the two eyes (ml.common.blink_features.reading_filter_inputs), so a left/right swap between Python and Android (e.g. a mirrored camera) does not change it.",
+ "expected": "exact value dy / 40 of the unrotated, unscaled eye, as float32; coordinates rounded to 1e-6 px; compare with abs tol 1e-5",
+ "frames": [
+  {
+   "name": "upright, iris 4 px down",
+   "A": [
+    100.0,
+    200.0
+   ],
+   "B": [
+    140.0,
+    200.0
+   ],
+   "C": [
+    120.0,
+    204.0
+   ],
+   "expected_iris_v_float32": 0.10000000149011612
+  },
+  {
+   "name": "upright, iris 6 px up",
+   "A": [
+    100.0,
+    200.0
+   ],
+   "B": [
+    140.0,
+    200.0
+   ],
+   "C": [
+    120.0,
+    194.0
+   ],
+   "expected_iris_v_float32": -0.15000000596046448
+  },
+  {
+   "name": "rotated +30 deg, x3 scale, iris 2 px down (base)",
+   "A": [
+    300.0,
+    150.0
+   ],
+   "B": [
+    403.923048,
+    210.0
+   ],
+   "C": [
+    348.961524,
+    185.196152
+   ],
+   "expected_iris_v_float32": 0.05000000074505806
+  },
+  {
+   "name": "rotated -20 deg, x0.5 scale, iris 8 px down (base)",
+   "A": [
+    50.0,
+    80.0
+   ],
+   "B": [
+    68.793852,
+    73.159597
+   ],
+   "C": [
+    60.765007,
+    80.338569
+   ],
+   "expected_iris_v_float32": 0.20000000298023224
+  },
+  {
+   "name": "rotated +90 deg, iris 0 px (on the line)",
+   "A": [
+    400.0,
+    400.0
+   ],
+   "B": [
+    400.0,
+    440.0
+   ],
+   "C": [
+    400.0,
+    420.0
+   ],
+   "expected_iris_v_float32": 0.0
+  },
+  {
+   "name": "upright, iris 5 px down and 7 px sideways",
+   "A": [
+    10.0,
+    20.0
+   ],
+   "B": [
+    90.0,
+    20.0
+   ],
+   "C": [
+    64.0,
+    30.0
+   ],
+   "expected_iris_v_float32": 0.125
+  }
+ ]
+}

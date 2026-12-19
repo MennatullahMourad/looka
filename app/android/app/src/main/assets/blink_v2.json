@@ -1,0 +1,171 @@
+{
+ "model": "blink_v2",
+ "checkpoint": "student-v2-base-soft-001.pt",
+ "size": "base",
+ "commit": "b701e70",
+ "counting_run": "counting-002",
+ "files": {
+  "blink_v2_eye.tflite": 0.75,
+  "blink_v2_temporal.tflite": 0.58
+ },
+ "fps": 15,
+ "frames_per_window": 32,
+ "lookahead_frames": 2,
+ "predicts_frame_index_in_window": 29,
+ "causal": true,
+ "eye_model": {
+  "file": "blink_v2_eye.tflite",
+  "inputs": [
+   [
+    "serving_default_args_0",
+    [
+     1,
+     2,
+     36,
+     60
+    ]
+   ]
+  ],
+  "input": "crops [1, 2, 36, 60] float32 = gray 0..255 / 255, [left (subject's), right]; recipe ml/scripts/eye_crop.py (parity: EyeCropGoldenTest)",
+  "output": "embedding [1, 256] float32; run once per frame, keep the last 32 in a ring buffer"
+ },
+ "temporal_model": {
+  "file": "blink_v2_temporal.tflite",
+  "inputs": [
+   [
+    "serving_default_args_0",
+    [
+     1,
+     32,
+     256
+    ]
+   ],
+   [
+    "serving_default_args_1",
+    [
+     1,
+     32,
+     12
+    ]
+   ],
+   [
+    "serving_default_args_2",
+    [
+     1,
+     32,
+     2
+    ]
+   ]
+  ],
+  "emb": "[1, 32, 256] embeddings of the window, oldest first",
+  "feats": {
+   "shape": [
+    1,
+    32,
+    12
+   ],
+   "order": [
+    "ear_left",
+    "ear_right",
+    "bs_left",
+    "bs_right",
+    "pitch",
+    "yaw",
+    "iris_px",
+    "ear_left_rel",
+    "ear_right_rel",
+    "bs_left_rel",
+    "bs_right_rel",
+    "iris_px_rel"
+   ],
+   "raw_transform": "pitch / 30, yaw / 30, iris_px -> natural log",
+   "rel": "value - running median of the last 450 frames of the same UNBROKEN run (past + current, NaN ignored); the history RESTARTS after any frame without a face (as in training)",
+   "standardise": {
+    "mean": [
+     0.2959310710430145,
+     0.2955530285835266,
+     0.18162478506565094,
+     0.1662897765636444,
+     -0.10768619924783707,
+     -0.031007379293441772,
+     2.9370641708374023,
+     -0.0028636108618229628,
+     -0.004737341310828924,
+     0.01843392848968506,
+     0.020351378247141838,
+     -0.0055480278097093105
+    ],
+    "std": [
+     0.1404065042734146,
+     0.15732049942016602,
+     0.16803403198719025,
+     0.16749821603298187,
+     0.3730585277080536,
+     0.6474599242210388,
+     0.6090454459190369,
+     0.09136740118265152,
+     0.09433403611183167,
+     0.1283704787492752,
+     0.129215806722641,
+     0.13088220357894897
+    ]
+   },
+   "missing": "NaN -> 0 after standardising"
+  },
+  "avail": "[1, 32, 2] per FRAME (not per eye): [both eye crops present, the 12 features present]. Training only had frames with a face and both crops, and dropped a whole modality per window at random; on the phone send [1, 1] for every frame of a run (a frame without a face or a crop is not sent: it breaks the run, see run_breaks)",
+  "output": "blink probability of window frame 29 (the newest frame minus 2)"
+ },
+ "run_breaks": "a run = consecutive frames that each have a face and both eye crops (training kept only such frames). Any other frame ends the run: the 32-frame window and the 450-frame feature median restart after it",
+ "warm_up": "the temporal model runs from the FIRST frame of a run, no zero filling: window slots older than the run's first frame get that first frame again (its embedding, features and avail), exactly as in training (student_v2.windows clips to the run). The probability for frame i comes out when frame i + 2 arrives; the first output of a run is for its frame 0, when its frame 2 arrives. When a run ends, training pads the newest side with the run's last frame, so the last 2 frames can still be scored that way (recommended) or skipped",
+ "raw_inputs": {
+  "order": [
+   "ear_left",
+   "ear_right",
+   "bs_left",
+   "bs_right",
+   "pitch",
+   "yaw",
+   "iris_px"
+  ],
+  "fixture": "blink_v2_landmarks_fixture.json (landmarks in image pixels -> the 7 raw numbers; EAR / iris indices and formulas inside)",
+  "iris_px_note": "pixels of the image MediaPipe analysed: depends on that image size; training videos were mostly 480p-1080p, so send MediaPipe an image of that order"
+ },
+ "counting_rule": {
+  "family": "peak",
+  "fps": 15,
+  "lookahead_frames": 2,
+  "threshold": 0.75,
+  "smooth_frames": 1,
+  "baseline_window_frames": 900,
+  "refractory_frames": 0,
+  "min_run_frames": 2,
+  "max_run_frames": 15,
+  "fixture": "blink_v2_counting_fixture.json (ml/blink/blink_v2_fixtures.py)",
+  "note": "baseline history is KEPT across face-loss gaps (unlike the feature median)"
+ },
+ "approved_for_main": true,
+ "evaluation": {
+  "data": {
+   "mpeblink_val": 127,
+   "eyeblink8": 8
+  },
+  "event_recall": 0.7293519695044473,
+  "event_precision": 0.7653333333333333,
+  "event_f1": 0.7469095640858816,
+  "rate_mae_per_min": 5.176442652994542,
+  "tracks": 104,
+  "protocol": "counting rule chosen 2-fold by clip; development numbers, final ones from the A36 and MPEblink test"
+ },
+ "checks": {
+  "full_vs_split_torch": 0.0,
+  "split_torch_vs_tflite_real": 2.980232238769531e-07,
+  "random_tflite": 2.384185791015625e-07,
+  "tolerance": 0.0001,
+  "ok": true,
+  "host_cpu_ms_median": {
+   "eye_per_frame": 0.646,
+   "temporal": 0.228
+  },
+  "host_note": "export machine CPU, NOT the phone"
+ }
+}

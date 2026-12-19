@@ -1,0 +1,5 @@
+/build/*
+!/build/.npmkeep
+
+# downloaded at build time by the downloadFaceModel task (never commit)
+src/main/assets/face_landmarker.task

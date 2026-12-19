@@ -1,0 +1,67 @@
+{
+  "dark_mean": {
+    "value": 40.0,
+    "status": "provisional",
+    "source": "Copied from DARK_MEAN in ml/quality/rules.py and QualityGuard.kt, an untuned guess there too."
+  },
+  "blocked_dark_mean": {
+    "value": 15.0,
+    "status": "provisional",
+    "source": "Guess with no source: a covered lens should be much darker than the dark_mean limit."
+  },
+  "blocked_gray_std_max": {
+    "value": 8.0,
+    "status": "provisional",
+    "source": "Guess with no source: a covered lens should give an almost flat picture."
+  },
+  "blocked_cover_s": {
+    "value": 3.0,
+    "status": "provisional",
+    "source": "Guess with no source: long enough to skip a hand passing over the camera."
+  },
+  "blocked_no_face_s": {
+    "value": 10.0,
+    "status": "provisional",
+    "source": "Guess with no source: N for 'no face for a long time while the screen is on'."
+  },
+  "max_gap_s": {
+    "value": 2.0,
+    "status": "provisional",
+    "source": "Guess with no source: a longer hole between frames means the camera stopped, so a run restarts."
+  },
+  "lux_too_dark_below": {
+    "value": 10.0,
+    "status": "provisional",
+    "source": "Guess with no source and no sensor reading from the A36 yet."
+  },
+  "lux_too_bright_above": {
+    "value": 10000.0,
+    "status": "provisional",
+    "source": "Guess with no source: meant to catch outdoor or direct-sun light."
+  },
+  "jitter_iris_rel": {
+    "value": 0.05,
+    "status": "provisional",
+    "source": "Guess with no source: a typical 5 % iris-size jump between frames scores 1.0."
+  },
+  "jitter_head_deg": {
+    "value": 5.0,
+    "status": "provisional",
+    "source": "Guess with no source: a typical 5 degree head-angle jump between frames scores 1.0."
+  },
+  "jitter_min_pairs": {
+    "value": 5,
+    "status": "provisional",
+    "source": "Guess with no source: fewer neighbouring-frame pairs give no score."
+  },
+  "jitter_high_score": {
+    "value": 1.0,
+    "status": "provisional",
+    "source": "By definition of the score (1.0 = one of the two jump limits above)."
+  },
+  "window_s": {
+    "value": 1.0,
+    "status": "provisional",
+    "source": "Choice: one second, like the app's per-second EyeState."
+  }
+}

@@ -1,0 +1,104 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace = "com.looka.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.looka.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // 16 KB page size (Android 15+): keep MediaPipe's .so files uncompressed and aligned (as in the spike)
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    // BuildConfig.DEBUG: DEV_read signal-log columns in debug builds only
+    buildFeatures {
+        buildConfig true
+    }
+    // java.time (Transition.kt) needs API 26; minSdk is 24 -> core library desugaring
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+    }
+}
+
+// Java sources are read as UTF-8 whatever the machine's default charset is
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+// same JVM target as Capacitor's Java (capacitor.build.gradle)
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5" // Google Maven
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    // LookaEye camera service (same versions as app/android-spike, which passed on the A36)
+    implementation "androidx.lifecycle:lifecycle-service:2.11.0"
+    implementation "androidx.camera:camera-camera2:1.6.2"
+    implementation "androidx.camera:camera-lifecycle:1.6.2"
+    implementation "com.google.mediapipe:tasks-vision:1.1.1"
+    // our blink CNN (assets/blink_k5.tflite) on the CPU, Interpreter API. 1.4.2 (latest 1.x), not 2.3.x / 2.4.0:
+    // those are compiled with Kotlin 2.4, which this project's Kotlin plugin (2.2.10) cannot read.
+    implementation "com.google.ai.edge.litert:litert:1.4.2"
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// MediaPipe Face Landmarker model (Apache-2.0), fetched once instead of committing the binary (as in the spike).
+def faceModel = file('src/main/assets/face_landmarker.task')
+def downloadFaceModel = tasks.register('downloadFaceModel') {
+    outputs.file(faceModel)
+    doLast {
+        if (!faceModel.exists()) {
+            faceModel.parentFile.mkdirs()
+            def url = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
+            new URL(url).withInputStream { input -> faceModel.withOutputStream { it << input } }
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn(downloadFaceModel) }
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

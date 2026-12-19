@@ -1,0 +1,29 @@
+{
+  "checkpoint": "t2-s9-a07-seed1.pt",
+  "params": 25921,
+  "temporal_k": 9,
+  "input": {
+    "shape": [
+      1,
+      18,
+      36,
+      60
+    ],
+    "dtype": "float32",
+    "values": "raw gray 0..255",
+    "channels": "frames t-4..t+4, each [left, right]",
+    "patch": "60 x 36 (w x h), PIL L"
+  },
+  "output": "calibrated blink score 0..1 = sigmoid(logit - log(pos_weight))",
+  "threshold": 0.31544560194015503,
+  "threshold_note": "best F1 on MPEblink val at the native rate; held at 15 fps (fps15-001)",
+  "decision_delay_frames": 4,
+  "size_mb": 0.1138,
+  "host_cpu_latency_ms_median": 0.406,
+  "host_note": "measured on the export machine, NOT the phone",
+  "checks": {
+    "random_max_abs_diff": 4.3958425521850586e-07,
+    "val_windows": 256,
+    "val_max_abs_diff": 1.430511474609375e-06
+  }
+}

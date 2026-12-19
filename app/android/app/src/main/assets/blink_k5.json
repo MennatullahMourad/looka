@@ -1,0 +1,29 @@
+{
+  "checkpoint": "mpb-cnn-k5-001.pt",
+  "params": 24769,
+  "temporal_k": 5,
+  "input": {
+    "shape": [
+      1,
+      10,
+      36,
+      60
+    ],
+    "dtype": "float32",
+    "values": "raw gray 0..255",
+    "channels": "frames t-2..t+2, each [left, right]",
+    "patch": "60 x 36 (w x h), PIL L"
+  },
+  "output": "calibrated blink score 0..1 = sigmoid(logit - log(pos_weight))",
+  "threshold": 0.2710271179676056,
+  "threshold_note": "best F1 on MPEblink val at the native rate; held at 15 fps (fps15-001)",
+  "decision_delay_frames": 2,
+  "size_mb": 0.1092,
+  "host_cpu_latency_ms_median": 0.362,
+  "host_note": "measured on the export machine, NOT the phone",
+  "checks": {
+    "random_max_abs_diff": 7.37607479095459e-07,
+    "val_windows": 256,
+    "val_max_abs_diff": 1.169741153717041e-06
+  }
+}

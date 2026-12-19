@@ -1,0 +1,154 @@
+{
+  "run_id": "dist-003b",
+  "purpose": "Child-only version of dist-003 (adult retake photos not available by the deadline). Same photos as dist-002. Family A unchanged (no calibration). Family B is fitted on the CHILD's own d40 photos (each method calibrated the same way, at one distance) and evaluated on her 8 non-d40 photos, so M4B (YOLO face box) and M1B (iris) are compared on equal terms. Written and committed by Shaimaa on 2026-12-18 before any run.",
+  "rules": "Every constant is fixed here BEFORE any run on photos. No change after seeing results; any change = a new run id. dist003_compare.py refuses to run if this file differs from git HEAD or has a null required field.",
+  "persons": {
+    "child": {
+      "dir": "ml/data/iris_photos/sister",
+      "note": "dist-002 set, 11 original A36 files (d20 x2, d25 x2, d30 x2, d40 x3, d50 x2). Never used for fitting.",
+      "age_years": 10.0,
+      "age_note": "10 years, months unknown -> 10.0 used",
+      "sex": "female",
+      "ipd_key": "child_age_10_female"
+    }
+  },
+  "photo_name_pattern": "dNN_xx.<ext>, NN = ruler distance camera-to-eye in cm (ml/distance/photo_ruler_check.py)",
+  "photo_id_format": "<person>_d<NN>_<k>, e.g. child_d30_1 (no names)",
+  "ref_width_px": {
+    "value": 2388,
+    "source": "width of the A36 front-camera original files (dist-002, child set). Every px size is normalised as px * 2388 / image width."
+  },
+  "focal": {
+    "method": "f_px = FocalLengthIn35mmFilm / 43.267 mm * image diagonal px, then * 2388 / image width; computed per photo from that photo's own EXIF",
+    "film_diagonal_mm": 43.267,
+    "film_diagonal_source": "35 mm film frame 36 x 24 mm, hypot = 43.267 mm (diagonal convention, chosen by Shaimaa in the dist-003 plan; focal-001 showed the long-side convention gives different numbers)",
+    "exif_tags": [
+      "FocalLengthIn35mmFilm (0xA405)",
+      "FocalLength (0x920A, printed only)",
+      "Orientation (0x0112)"
+    ],
+    "stop_if": "any photo lacks FocalLengthIn35mmFilm, or Orientation is present and != 1, or photos of one person differ in size or f35",
+    "caveat": "f35 is an integer mm in EXIF (+-~1.6 % at 31 mm)"
+  },
+  "iris_mm": {
+    "value": 11.7,
+    "used_by": "M1A and M1Ah (Family A), both people (adult value; not validated for children)",
+    "caveat": "11.7 mm is the HORIZONTAL visible iris diameter. iris_px.py and the Kotlin app (Distance.irisPx) use the MEAN of the horizontal and vertical edge-to-edge distances; eyelids may shorten the vertical one. M1A is kept as is (matches the app); M1Ah (pre-registered variant) = f * 11.7 mm / horizontal iris px only (469<->471 and 474<->476, mean of the two eyes). Both are reported.",
+    "source": "Google Research blog 'MediaPipe Iris: Real-time Iris Tracking & Depth Estimation' (Vakunov & Lagun, 2020-08-06): horizontal iris diameter 'roughly constant at 11.7+-0.5 mm across a wide population'; same value as CONTRACT.md 5.2 (1.17 cm). The blog's own population source was not opened."
+  },
+  "ipd_mm": {
+    "adult_age_18_male": {
+      "value": 62.28,
+      "formula": "males PD = 43.36 + 1.663*age - 0.034*age^2 (age in years), age = 18.0 -> 62.278 mm",
+      "source": "MacLachlan C, Howland HC (2002) Ophthalmic Physiol Opt 22(3):175-182, PMID 12090630 -- ABSTRACT ONLY (via Europe PMC): regression of the average corrected PD on age, r2 = 0.986; fixating at 0.66 m, corrected to an infinite viewing distance. The per-year table in the full text was NOT opened. The adult is 18 (inside the study's 1 month - 19 years range).",
+      "source_level": "primary abstract regression, full text not opened",
+      "note_not_used": "Dodgson NA (2004) Proc. SPIE 5291, doi:10.1117/12.529999, abstract only: 'mean adult IPD is around 63 mm'. Kept as a note, NOT used in dist-003."
+    },
+    "child_age_10_female": {
+      "value": 55.47,
+      "formula": "females PD = 41.76 + 1.891*age - 0.052*age^2 (age in years), age = 10.0 -> 55.47 mm",
+      "source": "MacLachlan C, Howland HC (2002) 'Normal values and standard deviations for pupil diameter and interpupillary distance in subjects aged 1 month to 19 years', Ophthalmic Physiol Opt 22(3):175-182, PMID 12090630 -- ABSTRACT ONLY (via Europe PMC): regression of the average corrected PD on age, r2 = 0.986; PD measured fixating at 0.66 m and corrected to an infinite viewing distance. The per-year table in the full text was NOT opened.",
+      "source_level": "primary abstract regression, full text not opened"
+    },
+    "landmarks": [
+      468,
+      473
+    ],
+    "note": "Published IPD is far-gaze (MacLachlan: corrected to infinity). At 20-50 cm the eyes converge, so the iris-centre distance is smaller -> M2-A is expected to read too close. NO correction in dist-003."
+  },
+  "landmarks": {
+    "iris": "468-472 and 473-477, as in ml/distance/iris_px.py",
+    "iris_horizontal_pairs": [
+      [
+        469,
+        471
+      ],
+      [
+        474,
+        476
+      ]
+    ],
+    "iris_centres": [
+      468,
+      473
+    ],
+    "face_width": [
+      234,
+      454
+    ],
+    "face_width_note": "left/right points of the MediaPipe face-mesh face oval at cheek/tragion level; NOT anatomical zygion; no literature constant -> Family B only"
+  },
+  "gate": {
+    "mediapipe_methods": "M1, M2, M3 and R count only when iris_px.py says reliable=true (CONTRACT 5.2: distanceCm = null when reliable = false); else failure with its reason (no_face / head_angle / too_small)",
+    "max_eye_mismatch": 0.15,
+    "min_iris_px": 8.0,
+    "gate_source": "ml/distance/iris_px.py constants, unchanged (still guesses, iris-001)",
+    "yolo": "M4 counts when YOLO returns >= 1 box with conf >= yolo.conf; else failure 'no_box'"
+  },
+  "family_a": {
+    "methods": [
+      "M1A",
+      "M1Ah",
+      "M2A"
+    ],
+    "estimate": "d_cm = f_px_norm * real_size_cm / measured_px_norm (ml/distance/distance.py estimate_distance_cm); M1Ah uses the horizontal iris px only, same MediaPipe gate"
+  },
+  "family_b": {
+    "methods": [
+      "M1B",
+      "M2B",
+      "M3B",
+      "M4B",
+      "M5B"
+    ],
+    "fit_person": "child",
+    "fit_distance_cm": 40,
+    "fit": "K_m = median over the child's d40 photos where method m succeeded of measured_px_norm, times 40; estimate on the child's non-d40 photos. M1B is by design the same as reference R.",
+    "m5": "median of M1B, M2B, M3B on the same photo; failure if any of the three failed"
+  },
+  "reference": {
+    "method": "R = dist-002 own-iris calibration: each person's own reliable d40 photos -> calibrate_iris_scale(40, iris px); estimate_distance_from_scale on the other photos"
+  },
+  "evaluation": {
+    "main_set": "all non-d40 photos of both people (every method incl. R defined on them)",
+    "common_set": "main-set photos where EVERY method (R, M1A, M1Ah, M2A, M1B, M2B, M3B, M4B, M5B) succeeded",
+    "child_all_set": "all child photos (incl. d40) for Family A and B methods (child d40 never fitted on)",
+    "per_photo_table": "every photo of both people, failures shown with their reason; adult d40 marked 'fit', each person's d40 marked 'calib' for R",
+    "error": "e = estimated - ruler (cm)",
+    "metrics": "n, failures, MAE, bias, max|e|, % within +-tolerance, false too close (true >= 30, est < 30), false ok (true < 30, est >= 30); per method x person, and per method x person x distance",
+    "extra_count": "photos where MediaPipe failed (no_face) but YOLO found a box",
+    "too_close_cm": 30.0,
+    "tolerance_cm": 3.0
+  },
+  "yolo": {
+    "package": "ultralytics",
+    "version": "8.4.224",
+    "torch": "CPU-only wheel from https://download.pytorch.org/whl/cpu (torch 2.15.0+cpu had no matching torchvision cp311 CPU wheel on 2026-12-01)",
+    "torch_version": "2.14.1+cpu",
+    "torchvision_version": "0.29.1+cpu",
+    "python": "3.11.9",
+    "venv": "D:\\looka-yolo-venv (separate from D:\\looka-venv / mediapipe)",
+    "weights_file": "ml/data/models/yolov8n_face_arnabdhar.pt",
+    "weights_url": "https://huggingface.co/arnabdhar/YOLOv8-Face-Detection/resolve/52fa54977207fa4f021de949b515fb19dcab4488/model.pt",
+    "weights_repo_commit": "52fa54977207fa4f021de949b515fb19dcab4488 (last modified 2024-02-20)",
+    "weights_bytes": 6247065,
+    "weights_sha256": "37396ac6a9601ab9f5177e4231b09d81cf6f65a7f22db99ec3b36ab63f674e71",
+    "weights_sha256_source": "Hugging Face LFS sha256 (API) = sha256sum of the downloaded file, checked 2026-12-01",
+    "weights_licence": "AGPL-3.0 (model-card metadata 'license: agpl-3.0'; no LICENSE file in the repo)",
+    "base_model": "yolov8n.pt (fine-tune-artifacts/args.yaml: model: yolov8n.pt, imgsz: 640, seed: 0); card says 100 epochs, args.yaml says epochs: 20 -- conflict in the source, not resolved; card reports no metrics",
+    "training_data": "Card: 'fine tuned on a dataset of over 10k images containing human faces', dataset link = Roboflow Universe 'wider-face-ndtcz' (a WIDER FACE export). The card gives no dataset licence; WIDER FACE's non-commercial research term is from its own site, NOT opened in this session.",
+    "pickle_risk": "model.pt is a pickle (HF warning): loaded only after the sha256 check, only in D:\\looka-yolo-venv",
+    "conf": 0.25,
+    "conf_source": "Ultralytics default predict conf",
+    "imgsz": 640,
+    "pick": "highest-confidence box when several",
+    "settings": "settings.update({'sync': False}) before any other ultralytics use; predict(save=False, verbose=False, device='cpu'); env YOLO_OFFLINE=1 (utils.is_online returns False -> ONLINE False), YOLO_AUTOINSTALL=false (utils AUTOINSTALL, no pip auto-install) -- both checked in the installed 8.4.224 source. Telemetry: utils/events.py Google Analytics events (metadata: python, torch, CPU name, version, env, random session id, task, model file basename, device; no images) are attached to predict and enabled only if SETTINGS['sync'] and ONLINE -> off. ultralytics-platform callbacks are attached only to trainers and need ULTRALYTICS_API_KEY / settings api_key -> not used. The script stops if sync, ONLINE or api_key is on.",
+    "use": "offline comparison in ml/distance only; never in the app (AGPL-3.0 + WIDER FACE non-commercial)",
+    "output": "ml/data/dist003b/yolo_boxes.csv"
+  },
+  "privacy": "Photos stay in ml/data/ (gitignored). Scripts print and write numbers only; no image is saved, shown or uploaded. No Colab for photos.",
+  "git": "looka_ml_code/ (untracked) is never added or committed with dist-003.",
+  "already_seen": "M1A on these photos = focal-001 (child MAE 2.52 cm, diagonal convention); R / M1B = dist-002 (MAE 2.53 cm). M1Ah, M2A, M2B, M3B, M4B, M5B never run on these photos.",
+  "limits": "One child aged 10, 11 still photos (3 for fitting at 40 cm, 8 for testing), one session, A36 front camera. No general claim.",
+  "decision_rule": "M4B (YOLO) counts as better than the iris only if its MAE on the main set is lower than M1B's AND it has no more false too close / false ok than M1B. n = 8 test photos, one child: a win makes YOLO a term-2 candidate for a phone test, never an app change now."
+}

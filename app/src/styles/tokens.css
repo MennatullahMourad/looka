@@ -1,0 +1,63 @@
+/* Design tokens — source of truth: the design board in docs/design/ (summary in docs/DESIGN.md).
+   Look: storybook sky with floating islands, white glass cards, soft pastel tiles, 3D icons.
+   Change the reference / DESIGN.md first, then here. */
+:root {
+  /* brand colors (design board: "Color Palette") */
+  --blue-title: #1f4fa0; /* headings */
+  --blue: #2f7bd8; /* blue buttons ("شوف الخريطة"), active filter, page arrows */
+  --blue-dark: #1f5cb0; /* blue button shadow */
+  --teal: #1fa39a; /* primary buttons, active nav, progress */
+  --teal-dark: #13807a; /* teal button shadow */
+  --teal-text: #0f6f69; /* green text on light */
+  --teal-soft: #dcf4f0; /* green chips */
+  --yellow: #ffc93c; /* rewards, timer ring, current station */
+  --yellow-dark: #e0a800;
+  --yellow-soft: #fff0c2;
+  --yellow-text: #3a2a00;
+  --gold-text: #8a5a00;
+  --purple: #8b6be0; /* alerts ("تمام!"), lock screen */
+  --purple-dark: #6a4cc4;
+  --purple-text: #5a3fc0;
+  --purple-soft: #eee8ff;
+  --orange-text: #b45309;
+  --red-text: #c2410c;
+  /* tiles (home: الحكايات · الخريطة · المذاكرة · النوم) */
+  --tile-mint: #dff5ee;
+  --tile-sky: #dceefb;
+  --tile-peach: #fff1dc;
+  --tile-lilac: #ece6ff;
+  /* surfaces */
+  --sky: #cfe6fb; /* page color behind / before the sky picture */
+  --mint: #e3f6f0;
+  --cream: #fff8e8; /* warm panels (rest timer, parent confirmation) */
+  --card: rgba(255, 255, 255, 0.86); /* white glass cards on the sky */
+  --card-solid: #ffffff;
+  --card-border: rgba(255, 255, 255, 0.95);
+  --border: #d9e6f3; /* outlines (filter chips, secondary buttons) */
+  --text: #24324a;
+  --muted: #5a6b85;
+  /* parent view */
+  --parent-bg: #eef6fd;
+  --parent-card: #ffffff;
+  /* night / lock (design board: "Lock Screen") */
+  --night: linear-gradient(165deg, #8467e0 0%, #5e4bc2 55%, #3f3a9e 100%);
+  --night-text: #e6e0ff;
+  --overlay: rgba(36, 44, 110, 0.45); /* behind alerts shown over another app */
+
+  /* shapes */
+  --radius-card: 24px;
+  --radius-big: 28px;
+  --shadow-card: 0 8px 22px rgba(40, 90, 160, 0.14);
+  --shadow-float: 0 10px 28px rgba(40, 90, 160, 0.2);
+
+  /* type */
+  --font-ui: 'Baloo Bhaijaan 2', system-ui, sans-serif;
+  --font-num: 'Fredoka', 'Baloo Bhaijaan 2', system-ui, sans-serif;
+
+  /* sizes (px) */
+  --tap: 44px; /* minimum touch target */
+  --text-title: 26px;
+  --text-section: 20px;
+  --text-body: 16px;
+  --text-small: 13px; /* never below 12 */
+}

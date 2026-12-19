@@ -1,0 +1,207 @@
+/* «الوضع الليلي» v2 (Menna 2026-11-29: v1 "very bad", redo it). <html data-theme="night"> (lib/theme.ts).
+   Idea: the same kingdom under a moonlit sky, not the day picture darkened.
+   - one night sky (deep indigo with small stars) behind every child screen and the home card;
+   - paintings (map, story pages) dimmed like moonlight, so nothing glows white in a dark room;
+   - cards = dark glass with a thin light edge; tiles keep their colour as a soft glow, not a pastel block;
+   - parent pages = calm solid navy; text light (#eef1fb) with a clear second level (#aab4d4).
+   Nothing here changes layout; only colours, pictures and shadows. */
+html[data-theme='night'] {
+  --night-ink: #0b1030;
+  --blue-title: #b9d2ff;
+  --blue: #3d86e0;
+  --teal: #22a99f;
+  --teal-text: #74e3d5;
+  --teal-soft: rgba(34, 169, 159, 0.2);
+  --gold-text: #ffd57e;
+  --yellow-soft: rgba(255, 201, 60, 0.18);
+  --yellow-text: #ffe39a;
+  --purple-text: #cdbdff;
+  --purple-soft: rgba(139, 107, 224, 0.22);
+  --orange-text: #ffb784;
+  --red-text: #ffa28a;
+  --tile-mint: #15373a; /* small stat tiles: dark, tinted */
+  --tile-sky: #172d55;
+  --tile-peach: #3a2c22;
+  --tile-lilac: #282453;
+  --tint-mint: #3fd3bf; /* the glow colour of the big home tiles */
+  --tint-sky: #5aa8ff;
+  --tint-peach: #ffb35c;
+  --tint-lilac: #a88bff;
+  --sky: #10163d;
+  --cream: #2a2740;
+  --mint: #15373a;
+  --card: rgba(23, 29, 70, 0.78);
+  --card-solid: #181e4a;
+  --card-border: rgba(170, 190, 255, 0.16);
+  --border: rgba(170, 190, 255, 0.22);
+  --text: #eef1fb;
+  --muted: #aab4d4;
+  --parent-bg: #0c1132;
+  --parent-card: #161c45;
+  --overlay: rgba(6, 9, 30, 0.6);
+  --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.38);
+  --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.5);
+  /* the night sky: star layers on the deep gradient (no drawn moon: it sat behind the page titles) */
+  --night-sky:
+    radial-gradient(1.4px 1.4px at 18px 26px, rgba(255, 255, 255, 0.85), transparent 2px) 0 0 / 150px 170px,
+    radial-gradient(1px 1px at 92px 104px, rgba(255, 255, 255, 0.6), transparent 1.6px) 0 0 / 150px 170px,
+    radial-gradient(1.2px 1.2px at 60px 40px, rgba(200, 215, 255, 0.7), transparent 2px) 40px 60px / 230px 210px,
+    linear-gradient(180deg, #0b1030 0%, #151c50 52%, #262c6e 100%);
+  color-scheme: dark;
+}
+html[data-theme='night'] body {
+  background: var(--night-ink) !important;
+  color: var(--text);
+}
+
+/* ---------- screens ---------- */
+html[data-theme='night'] .screen--sky,
+html[data-theme='night'] .screen--plain {
+  background: var(--night-sky) !important;
+  background-attachment: fixed !important;
+}
+html[data-theme='night'] .screen--overlay {
+  background: linear-gradient(var(--overlay), var(--overlay)), var(--night-sky) !important;
+}
+html[data-theme='night'] .screen--parent {
+  background: var(--parent-bg) !important;
+}
+html[data-theme='night'] h1,
+html[data-theme='night'] h2 {
+  color: var(--text);
+}
+
+/* ---------- glass surfaces ---------- */
+html[data-theme='night'] .card,
+html[data-theme='night'] .panel {
+  background: var(--card) !important;
+  border-color: var(--card-border) !important;
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+html[data-theme='night'] .screen--parent .card {
+  background: var(--parent-card) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+/* light panels written inline (study card, confirmations, banners, credits): the same glass */
+html[data-theme='night'] [style*='background: rgba(255, 2'],
+html[data-theme='night'] [style*='background: rgb(255, 2'],
+html[data-theme='night'] [style*='background: #fff'],
+html[data-theme='night'] [style*='background: rgb(255, 255, 255)'] {
+  background: var(--card-solid) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text);
+}
+html[data-theme='night'] .nav {
+  background: rgba(14, 19, 52, 0.92) !important;
+  border-color: var(--card-border) !important;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+}
+html[data-theme='night'] .nav__item {
+  color: var(--muted);
+}
+html[data-theme='night'] .nav__item--active {
+  color: var(--teal-text);
+}
+html[data-theme='night'] .bubble {
+  background: var(--card-solid);
+  color: var(--text);
+  border-color: var(--card-border);
+}
+html[data-theme='night'] .bubble::after {
+  border-top-color: var(--card-solid);
+}
+
+/* ---------- tiles: colour as a glow on dark glass ---------- */
+html[data-theme='night'] .feature {
+  --tint: var(--tint-sky);
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--tint) 30%, transparent), transparent 70%),
+    #171d4a !important;
+  border: 1px solid color-mix(in srgb, var(--tint) 35%, transparent) !important;
+  color: var(--text);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-theme='night'] .feature--mint { --tint: var(--tint-mint); }
+html[data-theme='night'] .feature--sky { --tint: var(--tint-sky); }
+html[data-theme='night'] .feature--peach { --tint: var(--tint-peach); }
+html[data-theme='night'] .feature--lilac { --tint: var(--tint-lilac); }
+html[data-theme='night'] .tile {
+  border-color: var(--card-border) !important;
+}
+html[data-theme='night'] .tile__label {
+  color: var(--muted);
+}
+
+/* ---------- the painted home card: same night sky, Looka in front ---------- */
+html[data-theme='night'] .hero-card {
+  background: var(--night-sky) !important;
+  border-color: rgba(185, 210, 255, 0.35) !important;
+}
+html[data-theme='night'] .hero-card span {
+  text-shadow: none !important;
+}
+
+/* ---------- paintings: moonlight ---------- */
+html[data-theme='night'] .map-picture {
+  filter: brightness(0.62) saturate(0.85) !important;
+}
+html[data-theme='night'] .map-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 22, 70, 0.45), rgba(16, 22, 70, 0.15));
+}
+html[data-theme='night'] .storystage > img,
+html[data-theme='night'] .story-cover {
+  filter: brightness(0.8) saturate(0.92);
+}
+/* story bubbles stay light so the words are easy to read, but not glaring */
+html[data-theme='night'] .storybubble,
+html[data-theme='night'] .storyband {
+  filter: brightness(0.9);
+}
+html[data-theme='night'] .storybar > .row,
+html[data-theme='night'] .storybar > p {
+  background: rgba(14, 19, 52, 0.88);
+}
+
+/* ---------- controls ---------- */
+html[data-theme='night'] .field input,
+html[data-theme='night'] .chipbtn,
+html[data-theme='night'] .choice,
+html[data-theme='night'] .btn--outline {
+  background: #1d2457;
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme='night'] .roundbtn--white,
+html[data-theme='night'] .roundbtn--light {
+  background: #1d2457;
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme='night'] .imgbtn {
+  color: var(--blue-title) !important;
+}
+html[data-theme='night'] .switch {
+  background-color: #2a3266;
+}
+html[data-theme='night'] .switch[aria-checked='true'] {
+  background-color: var(--teal);
+}
+
+/* ---------- timer ring ---------- */
+html[data-theme='night'] .ring {
+  --ring-track: rgba(255, 255, 255, 0.14);
+  --ring-inner: #1d2457;
+}
+html[data-theme='night'] .ring__num {
+  color: var(--text);
+}
+
+/* ---------- welcome: the light fade under Looka becomes a dark one ---------- */
+html[data-theme='night'] [style*='rgba(255,255,255,0.85) 22%'],
+html[data-theme='night'] [style*='rgba(255, 255, 255, 0.85) 22%'] {
+  background: linear-gradient(180deg, rgba(23, 29, 70, 0) 0%, rgba(23, 29, 70, 0.9) 22%) !important;
+}

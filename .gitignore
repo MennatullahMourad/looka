@@ -1,0 +1,57 @@
+# secrets
+.env
+*.keystore
+google-services.json
+
+# data & models
+ml/data/
+ml/runs/
+ml/checkpoints/
+# sample grids with real eye images: local only
+ml/reports/rt_bene_samples.png
+*.pt
+*.pth
+*.ckpt
+*.h5
+!app/android/**/assets/models/*.tflite
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# node / web
+node_modules/
+dist/
+.vite/
+
+# android
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+*.apk
+*.aab
+
+# stories pipeline (generated drafts; final packages are committed)
+stories/_drafts/
+stories/_cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# code zip made for Colab (git archive), never committed
+looka_ml_code.zip
+
+# raw Gemini TTS batches (kept to re-split without a new API call)
+stories/tools/_batches/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+*.bak-*
