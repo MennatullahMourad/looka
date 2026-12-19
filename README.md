@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/looka_logo.png" alt="LOOKA logo with Looka the owl" width="440">
+
 # LOOKA
 
 ### On-device AI for healthier screen use, Arabic storytelling and parental support for children aged 6–12
@@ -13,6 +15,13 @@
 ![LiteRT](https://img.shields.io/badge/LiteRT-on--device-FF6F00?logo=tensorflow&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Face_Landmarker-0097A7?logo=google&logoColor=white)
 ![License](https://img.shields.io/badge/code-MIT-blue)
+
+![Blink event F1](https://img.shields.io/badge/blink_F1_with_children-0.621_(humans_0.617)-1FA39A)
+![Held-out test](https://img.shields.io/badge/held--out_test-%2B44%25_F1-1FA39A)
+![Webcam blinks](https://img.shields.io/badge/webcam-97%2F100_blinks_found-1FA39A)
+![Distance error](https://img.shields.io/badge/distance_error-2.63_cm_(1.48_calibrated)-2F7BD8)
+![Model size](https://img.shields.io/badge/model-1.33_MB-8B6BE0)
+![Latency](https://img.shields.io/badge/latency-2.6_ms%2Fframe-8B6BE0)
 
 <img src="docs/images/screens.jpg" alt="Six LOOKA screens: child home, too-close alert over another app, two-minute eye break, audio story, study-time dimming and the parent web page" width="100%">
 
