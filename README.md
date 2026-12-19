@@ -2,7 +2,7 @@
 
 # LOOKA
 
-**On-device AI for healthier screen use, Arabic storytelling and parental support for children aged 6–12**
+### On-device AI for healthier screen use, Arabic storytelling and parental support for children aged 6–12
 
 **L**earning · **O**bservation · **O**cular awareness · **K**nowledge · **A**dventure
 
@@ -11,15 +11,21 @@
 ![React](https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-training-EE4C2C?logo=pytorch&logoColor=white)
 ![LiteRT](https://img.shields.io/badge/LiteRT-on--device-FF6F00?logo=tensorflow&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Face_Landmarker-0097A7?logo=google&logoColor=white)
 ![License](https://img.shields.io/badge/code-MIT-blue)
+
+<img src="docs/images/screens.jpg" alt="Six LOOKA screens: child home, too-close alert over another app, two-minute eye break, audio story, study-time dimming and the parent web page" width="100%">
+
+[The app](#the-app) · [How it works](#how-it-works) · [Blink detector v2](#blink-detector-v2) · [Distance](#distance-from-the-iris) · [Stories](#stories) · [Getting started](#getting-started) · [Team](#team)
 
 </div>
 
+---
+
 LOOKA watches *how* a child uses a phone, not only *for how long*. A background service on the child's Android phone estimates viewing distance, counts blinks and detects long staring through the front camera, entirely on the device, and responds gently in any app. Around this core, LOOKA adds Egyptian Arabic audio stories with eye breaks, a study and sleep transition assistant, an adventure map, and a parent dashboard that also works on an iPhone.
 
+> [!NOTE]
 > LOOKA gives approximate behavioural indicators. It is **not a medical device** and does not diagnose, prevent or treat any eye condition.
-
-<p align="center"><img src="docs/images/screens.jpg" alt="Six LOOKA screens: child home, too-close alert over another app, two-minute eye break, audio story, study-time dimming and the parent web page" width="100%"></p>
 
 ## Highlights
 
@@ -31,40 +37,65 @@ LOOKA watches *how* a child uses a phone, not only *for how long*. A background 
 | Distance from the iris, no depth sensor | mean error **2.63 cm** automatic, **1.48 cm** after optional calibration |
 | Privacy | every frame processed in memory and discarded; nothing saved or uploaded |
 
+## The app
+
+The child's app is in Egyptian Arabic. All screens below are from a Samsung Galaxy A36; the child's name is a sample.
+
+### Eye protection in any app
+
+A gentle ladder: Looka gives a small hint first, then a full-screen reminder over whatever app is open, and a two-minute eye break only if the behaviour continues. A quality guard keeps LOOKA silent when the picture is too dark, no face is visible or the head is turned.
+
+<img src="docs/images/app_eye_protection.jpg" alt="Corner hint, full-screen too-close alert and the two-minute eye break" width="100%">
+
+### Arabic audio stories
+
+Seven stories (118 pages) narrated in a warm Egyptian voice, with boy and girl versions, picture questions, eye-break pages and a listen-only mode.
+
+<img src="docs/images/app_stories.jpg" alt="Story library, a narrated story page and a picture question" width="100%">
+
+### Home and adventure map
+
+Healthy breaks earn stars that move the child across a floating-islands kingdom.
+
+<img src="docs/images/app_adventure.jpg" alt="Child home screen, adventure map and kingdoms" width="100%">
+
+### Transition assistant
+
+At the study or sleep time a parent sets, the screen dims gradually, locks behind the parent PIN and starts a two-minute eye break.
+
+<img src="docs/images/app_transition.jpg" alt="Gradual dimming, parent PIN lock and the two-minute eye break" width="100%">
+
+### Parent dashboard
+
+Daily summaries, weekly reports, schedules and settings, on the child's phone behind a PIN and on the web for parents with an iPhone.
+
+<img src="docs/images/app_parents.jpg" alt="Parent home on the child's phone, reports and the parent web page" width="100%">
+
+### Setup, privacy and calibration
+
+A short first-launch flow explains in plain Arabic what the camera does and does not do. Distance calibration is optional.
+
+<img src="docs/images/app_setup.jpg" alt="Welcome screen, privacy promise and the optional distance calibration" width="100%">
+
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Front camera<br/>15 fps, foreground service] --> B[MediaPipe<br/>Face Landmarker]
-    B --> C[Blink detector v2<br/>LiteRT]
-    B --> D[Distance<br/>from iris size]
-    B --> E[Quality guard<br/>dark / no face / head angle]
-    C --> F[Decision engine<br/>personal baseline]
-    D --> F
-    E --> F
-    F --> G[Hint → full-screen alert → 2-min eye break]
-    F --> H[Study / sleep: dimming → PIN lock]
-    F -. daily numbers only .-> I[(Firebase<br/>parent dashboard)]
-```
+<img src="docs/images/pipeline.png" alt="On-device eye-protection pipeline: front camera, MediaPipe Face Landmarker, blink detector v2, distance from iris and quality guard, decision engine, overlay alerts and a numbers-only log" width="100%">
 
-- **Eye protection in any app.** Escalates from a small corner hint to a full-screen alert and, if the behaviour continues, a two-minute eye break. The quality guard keeps LOOKA silent when the picture cannot be trusted.
-- **Transition assistant.** At the study or sleep time a parent sets, the screen dims gradually, locks behind the parent PIN and starts a two-minute eye break.
-- **Stories.** Seven Egyptian Arabic stories (118 pages) narrated with Gemini 3.8 Flash TTS, with boy and girl versions, eye-break pages and a listen-only mode.
-- **Parent dashboard.** On the child's phone behind a PIN, and on the web for parents with an iPhone.
+The child experience is a React web UI inside Capacitor; eye protection is a native Kotlin foreground service, so it keeps working while the child uses other apps.
+
+<img src="docs/images/architecture.png" alt="Hybrid app architecture: web UI in a Capacitor WebView, a Capacitor plugin with a written interface contract, the native Kotlin eye service, Android overlay alerts and Firebase for parent linking" width="100%">
 
 ## Blink detector v2
 
 Blinks are rare (about 6 % of frames), so a model that always answers "open" scores 93.6 % accuracy. We therefore report **event F1** and **blink-rate error** (blinks per minute), split by person, with 95 % bootstrap intervals and a test set opened once.
 
-```mermaid
-flowchart LR
-    T2[Teacher 2<br/>ResNet18 eye encoder + temporal layers] --> P[Pseudo-labels<br/>323,163 webcam frames]
-    T3[Teacher 3<br/>BiGRU on 12 landmark features] --> P
-    P --> S[Student v2<br/>eye CNN + causal temporal model]
-    S --> X[Two LiteRT files<br/>1.33 MB total]
-```
+**Training.** Two larger teachers labelled 323,163 frames of real webcam video; a small causal student learned from those labels and was exported to LiteRT, with a Python ↔ Kotlin parity check (max difference 3.7 × 10⁻⁸).
 
-The student is causal (past frames plus a 2-frame look-ahead at 15 fps), trained exactly as it runs on the phone, and its on-device output matches Python to 3.7 × 10⁻⁸.
+<img src="docs/images/blink_training.png" alt="How blink detector v2 was trained: two teachers, calibration, soft labels on RLDD webcam video, the student, an out-of-fold counting rule, LiteRT export, parity check and the phone" width="100%">
+
+**Model.** An eye CNN per frame and a causal temporal model over the last 32 frames, followed by a peak-counting rule.
+
+<img src="docs/images/blink_model.png" alt="Blink detector v2 architecture: eye crops and 12 face features into an eye CNN and a causal temporal model, then blink probability, peak counting and blinks per minute" width="100%">
 
 ### Results
 
@@ -76,19 +107,30 @@ The student is causal (past frames plus a 2-frame look-ahead at 15 fps), trained
 | Held-out MPEblink test, all frames: event F1 | **0.649** | 0.582 | 0.450 |
 | Final phone session (Galaxy A36, 5 children aged 6.5–11, 60 min): event F1 | **0.621** | 0.523 | 0.489 |
 
-<p align="center"><img src="docs/images/session_blink.png" alt="Final phone session: event F1 and blink-rate error with 95 percent intervals for v2, k9 and the blendshape method, with the two observers' agreement of 0.617 marked" width="640"></p>
+<table>
+<tr>
+<td width="50%"><img src="docs/images/result_webcam.png" alt="Front-facing webcam video: event F1 and blink-rate error for v2, teacher 2, k9 and the blendshape method"><br><sub><b>Front-facing webcam video</b> (Eyeblink8, 404 blinks)</sub></td>
+<td width="50%"><img src="docs/images/result_test.png" alt="Held-out MPEblink test: event F1 and blink-rate error for v2, both teachers, k9 and the blendshape method"><br><sub><b>Held-out MPEblink test</b> (135 videos, 1,376 blinks, opened once)</sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/images/result_children.png" alt="Final phone session with five children: event F1 and blink-rate error with 95 percent intervals, and the 0.617 agreement between two human observers" width="720"><br><sub><b>Final phone session</b>: Galaxy A36, 5 children aged 6.5–11, compared with two human observers</sub></p>
 
 The student keeps 98 % of its teacher's test F1 with 35× fewer parameters.
 
 ## Distance from the iris
 
-The horizontal iris diameter is about 11.7 mm in almost everyone, so distance follows from the iris size in pixels and the camera's focal length:
+The horizontal iris diameter is about 11.7 mm in almost everyone, so distance follows from the iris size in pixels and the camera's focal length. No depth sensor is needed, and calibration is optional.
 
-```
-d = focal_px × 11.7 mm / iris_px
-```
+<img src="docs/images/distance.png" alt="Distance from the iris: iris width in pixels and the camera focal length give d = f_px × 11.7 mm / iris_px, with an optional parent calibration" width="100%">
 
-In a live ruler test at 20–50 cm with the same five children, the automatic mode had a mean absolute error of 2.63 cm, and 1.48 cm after a short optional calibration with the child's own iris. At the 30 cm too-close line the automatic error was 1.22 cm.
+<p align="center"><img src="docs/images/result_distance.png" alt="Live ruler test with five children: mean absolute error per distance, automatic and after calibration" width="720"><br><sub><b>Live ruler test</b>: 2.63 cm automatic, 1.48 cm after calibration; 1.22 cm at the 30 cm too-close line</sub></p>
+
+## Stories
+
+Openly licensed stories are adapted to Egyptian Arabic, narrated with Gemini 3.8 Flash TTS through a pronunciation table of 144 entries, and packaged with their credits and licences.
+
+<img src="docs/images/story_pipeline.png" alt="Story pipeline from source story to adapted text, narration, packaging and the in-app reader" width="100%">
 
 ## Repository layout
 
@@ -100,7 +142,7 @@ app/android/             Android app
 ml/                      Python + PyTorch: blink models, distance, quality rules, evaluation, export
 stories/                 story package format and narration tools
 assets/                  stories, Looka and Lulu art, icons, voice lines
-docs/                    interface contract, design system, datasets
+docs/                    interface contract, design system, datasets, README images
 firestore.rules          security rules for parent linking and sync
 ```
 
